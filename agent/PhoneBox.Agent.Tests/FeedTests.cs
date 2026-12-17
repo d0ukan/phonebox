@@ -194,7 +194,6 @@ public sealed class FeedParserTests
     [Fact]
     public void ADateInNonAsciiDigitsDoesNotDropTheFeed()
     {
-        // \d matched these too, then int.Parse threw
         var items = Parse("<rss><channel>"
             + "<item><title>a</title><link>https://example.com/a</link><pubDate>Mon, \u0661\u0666 Nov 2026 09:30:00 GMT</pubDate></item>"
             + "<item><title>b</title><link>https://example.com/b</link><pubDate>Mon, 16 Nov 2026 09:30:00 GMT</pubDate></item>"
@@ -202,6 +201,11 @@ public sealed class FeedParserTests
         Assert.Equal(2, items.Count);
         Assert.Equal(0, items[0].Published);
     }
+
+    [Theory]
+    [InlineData("Mon, 16 Nov 2026 09:30:\u0660\u0660 +05:30")]
+    [InlineData("Mon, 16 Nov 2026 09:30:00 +\u0660\u0665:30")]
+    public void NonAsciiDigitsAnywhereGiveNoDate(string raw) => Assert.Equal(0, FeedParser.ParseDate(raw));
 
     [Theory]
     [InlineData("Mon, 16 Nov 2026 09:30:00 +05:30", "2026-11-16T04:00:00Z")]
